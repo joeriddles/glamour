@@ -283,7 +283,7 @@ func ExampleASCIIStyleConfig() {
 }
 
 // stripOSC8 removes OSC 8 hyperlink escape sequences, leaving only visible text.
-var osc8Re = regexp.MustCompile(`\x1b\]8;[^\a]*\a`)
+var osc8Re = regexp.MustCompile(`\x1b\]8;[^\x1b\a]*(?:\a|\x1b\\)`)
 
 func TestWithLinkStyler(t *testing.T) {
 	md := "[Example](https://example.com)"
@@ -388,6 +388,32 @@ func TestWithLinkStylerCustom(t *testing.T) {
 	}
 	if !strings.Contains(visible, "mailto:test@example.com") {
 		t.Error("expected mailto URL to be shown")
+	}
+}
+
+func TestWithLinkStylerCheckboxLink(t *testing.T) {
+	md := "- [ ] [example](http://example.com)"
+
+	r, err := NewTermRenderer(
+		WithStandardStyle(styles.DarkStyle),
+		WithWordWrap(80),
+		WithLinkStyler(ansi.TextLinkStyler),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := r.Render(md)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	visible := osc8Re.ReplaceAllString(result, "")
+	if !strings.Contains(visible, "example") {
+		t.Errorf("expected link text 'example' in output, got: %q", visible)
+	}
+	if strings.Contains(visible, "http://example.com") {
+		t.Errorf("expected URL to be hidden, but found 'http://example.com' in output: %q", visible)
 	}
 }
 
