@@ -244,12 +244,20 @@ func (tr *ANSIRenderer) NewElement(node ast.Node, source []byte) Element {
 			}
 		}
 
+		skipText, skipHref := false, isFooterLinks
+		if !isFooterLinks && ctx.options.LinkStyler != nil {
+			showText, showHref := ctx.options.LinkStyler(string(n.Destination))
+			skipText = !showText
+			skipHref = !showHref
+		}
+
 		return Element{
 			Renderer: &LinkElement{
 				BaseURL:  ctx.options.BaseURL,
 				URL:      string(n.Destination),
 				Children: children,
-				SkipHref: isFooterLinks,
+				SkipText: skipText,
+				SkipHref: skipHref,
 			},
 		}
 	case ast.KindAutoLink:

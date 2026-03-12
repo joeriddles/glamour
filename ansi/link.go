@@ -7,6 +7,20 @@ import (
 	"net/url"
 )
 
+// LinkStyle controls how a link is rendered. Given the destination URL, it
+// returns whether the text part and href part should be rendered.
+type LinkStyle func(url string) (showText bool, showHref bool)
+
+// FullLinkStyler renders the link text followed by the URL (the default).
+func FullLinkStyler(_ string) (bool, bool) { return true, true }
+
+// TextLinkStyler renders only the link text, relying on OSC 8 terminal
+// hyperlinks for clickability.
+func TextLinkStyler(_ string) (bool, bool) { return true, false }
+
+// URLLinkStyler renders only the URL.
+func URLLinkStyler(_ string) (bool, bool) { return false, true }
+
 // A LinkElement is used to render hyperlinks.
 type LinkElement struct {
 	BaseURL  string
