@@ -223,8 +223,9 @@ var (
 			Underline: boolPtr(true),
 		},
 		LinkText: ansi.StylePrimitive{
-			Color: stringPtr("35"),
-			Bold:  boolPtr(true),
+			Color:     stringPtr("35"),
+			Bold:      boolPtr(true),
+			Underline: boolPtr(true),
 		},
 		Image: ansi.StylePrimitive{
 			Color:     stringPtr("212"),
@@ -432,8 +433,9 @@ var (
 			Underline: boolPtr(true),
 		},
 		LinkText: ansi.StylePrimitive{
-			Color: stringPtr("29"),
-			Bold:  boolPtr(true),
+			Color:     stringPtr("29"),
+			Bold:      boolPtr(true),
+			Underline: boolPtr(true),
 		},
 		Image: ansi.StylePrimitive{
 			Color:     stringPtr("205"),
@@ -633,7 +635,8 @@ var (
 			Underline: boolPtr(true),
 		},
 		LinkText: ansi.StylePrimitive{
-			Bold: boolPtr(true),
+			Bold:      boolPtr(true),
+			Underline: boolPtr(true),
 		},
 		Image: ansi.StylePrimitive{
 			Underline: boolPtr(true),
