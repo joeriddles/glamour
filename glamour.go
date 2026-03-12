@@ -196,6 +196,17 @@ func WithInlineTableLinks(inlineTableLinks bool) TermRendererOption {
 	}
 }
 
+// WithLinkStyler sets a custom link styler that controls how links are
+// rendered. Predefined stylers include ansi.FullLinkStyler (text + URL,
+// the default), ansi.TextLinkStyler (text only, clickable via OSC 8),
+// and ansi.URLLinkStyler (URL only).
+func WithLinkStyler(style ansi.LinkStyle) TermRendererOption {
+	return func(tr *TermRenderer) error {
+		tr.ansiOptions.LinkStyler = style
+		return nil
+	}
+}
+
 // WithPreservedNewLines preserves newlines from being replaced.
 func WithPreservedNewLines() TermRendererOption {
 	return func(tr *TermRenderer) error {

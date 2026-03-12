@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/glamour/v2/ansi"
 	"charm.land/glamour/v2/styles"
 	"github.com/charmbracelet/x/exp/golden"
 )
@@ -279,6 +280,115 @@ func ExampleASCIIStyleConfig() {
 	// ...Cell.1...............................|.Cell.2..............................
 	// ...Cell.3...............................|.Cell.4..............................
 	// ...Cell.5...............................|.Cell.6..............................
+}
+
+// stripOSC8 removes OSC 8 hyperlink escape sequences, leaving only visible text.
+var osc8Re = regexp.MustCompile(`\x1b\]8;[^\a]*\a`)
+
+func TestWithLinkStyler(t *testing.T) {
+	md := "[Example](https://example.com)"
+
+	tests := []struct {
+		name     string
+		styler   ansi.LinkStyle
+		wantText bool
+		wantHref bool
+	}{
+		{
+			name:     "default (nil) shows text and href",
+			styler:   nil,
+			wantText: true,
+			wantHref: true,
+		},
+		{
+			name:     "FullLinkStyler shows text and href",
+			styler:   ansi.FullLinkStyler,
+			wantText: true,
+			wantHref: true,
+		},
+		{
+			name:     "TextLinkStyler shows only text",
+			styler:   ansi.TextLinkStyler,
+			wantText: true,
+			wantHref: false,
+		},
+		{
+			name:     "URLLinkStyler shows only href",
+			styler:   ansi.URLLinkStyler,
+			wantText: false,
+			wantHref: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			opts := []TermRendererOption{
+				WithStandardStyle(styles.DarkStyle),
+				WithWordWrap(80),
+			}
+			if tc.styler != nil {
+				opts = append(opts, WithLinkStyler(tc.styler))
+			}
+			r, err := NewTermRenderer(opts...)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			result, err := r.Render(md)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// Strip OSC 8 sequences so we only check visible text content.
+			visible := osc8Re.ReplaceAllString(result, "")
+			hasText := strings.Contains(visible, "Example")
+			hasHref := strings.Contains(visible, "https://example.com")
+
+			if hasText != tc.wantText {
+				t.Errorf("text presence: got %v, want %v\nOutput: %q", hasText, tc.wantText, result)
+			}
+			if hasHref != tc.wantHref {
+				t.Errorf("href presence: got %v, want %v\nOutput: %q", hasHref, tc.wantHref, result)
+			}
+		})
+	}
+}
+
+func TestWithLinkStylerCustom(t *testing.T) {
+	md := "[HTTP](https://example.com) and [mail](mailto:test@example.com)"
+
+	// Custom styler: hide href for HTTP links, show for mailto.
+	custom := func(url string) (bool, bool) {
+		if strings.HasPrefix(url, "mailto:") {
+			return true, true
+		}
+		return true, false
+	}
+
+	r, err := NewTermRenderer(
+		WithStandardStyle(styles.DarkStyle),
+		WithWordWrap(80),
+		WithLinkStyler(custom),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := r.Render(md)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	visible := osc8Re.ReplaceAllString(result, "")
+	if !strings.Contains(visible, "HTTP") {
+		t.Error("expected HTTP link text")
+	}
+	if strings.Contains(visible, "https://example.com") {
+		t.Error("expected https URL to be hidden")
+	}
+	if !strings.Contains(visible, "mailto:test@example.com") {
+		t.Error("expected mailto URL to be shown")
+	}
 }
 
 func TestWithChromaFormatterDefault(t *testing.T) {

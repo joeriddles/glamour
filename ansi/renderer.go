@@ -22,6 +22,7 @@ type Options struct {
 	PreserveNewLines bool
 	Styles           StyleConfig
 	ChromaFormatter  string
+	LinkStyler       LinkStyle
 }
 
 // ANSIRenderer renders markdown content as ANSI escaped sequences.
