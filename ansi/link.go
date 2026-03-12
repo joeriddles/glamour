@@ -32,10 +32,15 @@ type LinkElement struct {
 
 // Render renders a LinkElement.
 func (e *LinkElement) Render(w io.Writer, ctx RenderContext) error {
+	u := resolveRelativeURL(e.BaseURL, e.URL)
+
 	if !e.SkipText {
+		// Wrap text in OSC 8 hyperlink sequence for clickable links.
+		fmt.Fprintf(w, "\x1b]8;;%s\x1b\\", u)
 		if err := e.renderTextPart(w, ctx); err != nil {
 			return err
 		}
+		fmt.Fprint(w, "\x1b]8;;\x1b\\")
 	}
 	if !e.SkipHref {
 		if err := e.renderHrefPart(w, ctx); err != nil {
